@@ -2,7 +2,7 @@
 
 ティーポットにお茶を入れるゲーム。
 
-*A roulette mini-game that serves real HTTP 200 and 418 responses. Tea? Yes. Coffee? Nope.*
+*A roulette mini-game that serves real HTTP 200, 206 and 418 responses. Black tea? Yes. Green tea? Reluctantly. Coffee? Nope.*
 
 ## 概要
 
@@ -10,7 +10,7 @@ HTTPステータスコード `418 I'm a teapot` をモチーフにしたジョ�
 
 ルーレットを回して、ティーポットに紅茶、コーヒー豆、または緑茶を渡します。紅茶なら大喜び、コーヒーなら拒否。緑茶なら……まあいいだろう。
 
-このゲームでは、画面上の演出だけでなく、サーバーが実際に抽選を行い、結果に応じて **本物の HTTP 200 または HTTP 418** を返します。ブラウザの開発者ツール（DevTools）の Network タブを開いて遊ぶと、もう一つの楽しみ方ができます。
+このゲームでは、画面上の演出だけでなく、サーバーが実際に抽選を行い、結果に応じて **本物の HTTP 200／206／418** を返します。ブラウザの開発者ツール（DevTools）の Network タブを開いて遊ぶと、もう一つの楽しみ方ができます。
 
 ## 遊び方
 
@@ -23,7 +23,7 @@ HTTPステータスコード `418 I'm a teapot` をモチーフにしたジョ�
 | --- | ---: | --- | --- |
 | 🫖 紅茶 | 4 | `200 OK` | 紅茶なら大歓迎！ |
 | ☕ コーヒー豆 | 7 | `418 I'm a teapot` | コーヒーは勘弁 |
-| 🍵 緑茶 | 1 | `200 OK` | 緑茶なら…まあいいだろう |
+| 🍵 緑茶 | 1 | `206 Partial Content` | 緑茶なら…まあいいだろう |
 
 全12マスは同じ確率で抽選されます。緑茶は1マスだけのレア枠です。
 
@@ -37,7 +37,7 @@ HTTPステータスコード `418 I'm a teapot` をモチーフにしたジョ�
 | --- | --- | --- |
 | `black_tea` | 200 | `happy` |
 | `coffee` | 418 | `annoyed` |
-| `green_tea` | 200 | `reluctant` |
+| `green_tea` | 206 | `reluctant` |
 
 ### レスポンス例：コーヒー豆
 
@@ -56,6 +56,8 @@ Cache-Control: no-store
   "image": "/assets/teapot_coffee.webp"
 }
 ```
+
+緑茶の206は「渋々茶渋」のジョークです。本来の206は範囲リクエストへの部分応答ですが、このゲームでは完全なJSONを返すため、意図的にHTTPの本来の意味から外しています。
 
 418は通信障害ではなく、ゲームの抽選結果です。HTTP/2・HTTP/3では理由句ではなく数値ステータスコードで確認してください。
 
@@ -87,6 +89,7 @@ Cache-Control: no-store
 
 ## 参考
 
+- [RFC 9110 §15.3.7 — 206 Partial Content](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.7)
 - [RFC 2324 — Hyper Text Coffee Pot Control Protocol (HTCPCP/1.0)](https://www.rfc-editor.org/rfc/rfc2324)
 - [Cloudflare Workers — Next.js](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
 
