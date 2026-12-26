@@ -1,0 +1,66 @@
+.screen {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 840px);
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 2.25rem) 1rem 2rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #dcc49a;
+  border-radius: clamp(12px, 3vw, 24px);
+  box-shadow: 0 8px 28px rgb(43 29 18 / 12%);
+}
+
+.actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.secondary {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0.25rem 1rem;
+  border: 0;
+  background: transparent;
+  color: #6b4226;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  text-align: center;
+  color: #6b5a4c;
+}

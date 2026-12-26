@@ -1,0 +1,11 @@
+.wheel {
+  width: min(100%, 420px);
+  margin-inline: auto;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+}

@@ -1,0 +1,43 @@
+.panel {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.status {
+  margin: 0;
+  padding: 0.25rem 1rem;
+  border: 3px solid;
+  border-radius: 999px;
+  background: #fffaf2;
+  font-size: 1.25rem;
+}
+
+.code {
+  font-weight: 800;
+}
+
+.reason {
+  font-weight: 500;
+}
+
+.image {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgb(43 29 18 / 18%);
+}
+
+.message {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.mood {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #6b5a4c;
+}
