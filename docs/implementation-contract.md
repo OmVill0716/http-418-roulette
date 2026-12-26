@@ -30,7 +30,7 @@ Develop with Node.js and npm managed by Volta. The versions used for development
 
 The title screen displays `/assets/teapot_title.webp` before enabling play. Starting the game opens the roulette without drawing. The wheel shows its stopping position before the result screen opens. The result screen offers a return to the roulette and to the title. The three result WebPs use the filenames in the API table.
 
-Before deployment, verify the current Cloudflare plan and limits. The public URL and exact dependency versions are undecided until implementation. Deployment requires the user's final approval under `AGENTS.md`.
+The app runs on Cloudflare Workers Free. See the [deployment record](deployment.md) for the public URL, deployed commit, and verification results. Verify the account and plan and obtain deployment approval under `AGENTS.md` before subsequent releases.
 
 ## Acceptance evidence
 
