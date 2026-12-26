@@ -1,0 +1,10 @@
+/node_modules/
+/storybook-static/
+/playwright-report/
+/test-results/
+/dist/
+.vinext/
+.wrangler/
+/.next/
+/next-env.d.ts
+/.dev.vars*

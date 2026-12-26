@@ -10,28 +10,28 @@ HTTPステータスコード `418 I'm a teapot` をモチーフにしたジョ�
 
 ルーレットを回して、ティーポットに紅茶、コーヒー豆、または緑茶を渡します。紅茶なら大喜び、コーヒーなら拒否。緑茶なら……まあいいだろう。
 
-このゲームでは、画面上の演出だけでなく、サーバーが実際に抽選を行い、結果に応じて **本物の HTTP 200／206／418** を返します。ブラウザの開発者ツール（DevTools）の Network タブを開いて遊ぶと、もう一つの楽しみ方ができます。
+自分でルーレットを止めると、サーバーが停止マスに対応する **本物の HTTP 200／206／418** を返します。ブラウザのDevToolsにあるNetworkタブでも確認できます。
 
 ## 遊び方
 
-1. ルーレットを回す。
-2. サーバーが抽選結果を決定する。
-3. ルーレットが抽選結果に対応するマスで停止する。
-4. ティーポットの反応を楽しむ。
+1. タイトル画面で「はじめる」を押し、「回す」でルーレットを回す。
+2. 好きなタイミングで「止める」を押す。盤面はあと1周しながら減速する。
+3. 針の下のマスが決まり、その番号をサーバーに送る。
+4. 結果画面でティーポットの反応を楽しむ。「もう一度遊ぶ」でルーレットへ戻れる。
 
 | 結果 | マス数 | HTTPステータス | ティーポットの反応 |
 | --- | ---: | --- | --- |
-| 🫖 紅茶 | 4 | `200 OK` | 紅茶なら大歓迎！ |
-| ☕ コーヒー豆 | 7 | `418 I'm a teapot` | コーヒーは勘弁 |
+| 🫖 紅茶 | 3〜8 | `200 OK` | 紅茶なら大歓迎！ |
+| ☕ コーヒー豆 | 残り3〜8 | `418 I'm a teapot` | コーヒーは勘弁 |
 | 🍵 緑茶 | 1 | `206 Partial Content` | 緑茶なら…まあいいだろう |
 
-全12マスは同じ確率で抽選されます。緑茶は1マスだけのレア枠です。
+プレイごとに、緑茶を1マス確保し、紅茶の数を3〜8から等確率で選びます。残りはコーヒー豆です。同じ飲み物が3マス以上連続しないように並べ、緑茶を挟む場所と盤面の向きを変えます。「回す」前に今回のマス数を確認できます。停止結果はプレイヤーがボタンを押すタイミングで決まります。
 
 ## API
 
 `POST /api/brew`
 
-サーバーが抽選し、HTTPステータス、JSON、ティーポットの機嫌を表す `X-Teapot-Mood` ヘッダーを返します。
+JSONで停止位置 `slot`（0〜11の整数）と、その回の `board`（飲み物IDを並べた12要素の配列）を送ります。サーバーは盤面とマス番号を検証し、対応するHTTPステータス、JSON、`X-Teapot-Mood` ヘッダーを返します。入力が無効な場合は400です。
 
 | result | HTTP Status | X-Teapot-Mood |
 | --- | --- | --- |
@@ -53,15 +53,18 @@ Cache-Control: no-store
   "status": 418,
   "result": "coffee",
   "message": "コーヒーは勘弁",
-  "image": "/assets/teapot_coffee.webp"
+  "image": "/assets/teapot_coffee.webp",
+  "slot": 0
 }
 ```
+
+`slot` は針の下で停止したマスの番号（0〜11、盤面の初期状態で12時の位置から時計回り）です。この例では送った盤面の0番が `coffee` です。
 
 緑茶の206は「渋々茶渋」のジョークです。本来の206は範囲リクエストへの部分応答ですが、このゲームでは完全なJSONを返すため、意図的にHTTPの本来の意味から外しています。
 
 418は通信障害ではなく、ゲームの抽選結果です。HTTP/2・HTTP/3では理由句ではなく数値ステータスコードで確認してください。
 
-## 技術スタック（予定）
+## 技術スタック
 
 - Next.js（App Router / Route Handlers）
 - React / TypeScript
@@ -72,20 +75,75 @@ Cache-Control: no-store
 
 フロントエンドとAPIは同一オリジンで配信し、DBや認証は用いません。Cloudflare Workersの無料プランでの公開・運用を目指します。
 
+## 開発
+
+Voltaで指定バージョン（`package.json` の `volta`）を選択し、`npm ci` で依存パッケージを入れます。
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | vinextの開発サーバー（`http://localhost:3001`） |
+| `npm run typecheck` | ルート型の生成と `tsc --noEmit` |
+| `npm run build` | Workers向けビルド（`dist/`） |
+| `npm run preview` | ビルド結果をWranglerのローカルWorker（`http://127.0.0.1:8787`）で起動 |
+| `npm run storybook` / `npm run build-storybook` | Storybookの起動（`http://localhost:6006`）／静的ビルド |
+| `npm run test:e2e` | 起動済みのWorkerに対してPlaywrightを実行 |
+| `npm run test:local` | ビルドして専用のローカルWorker（`http://127.0.0.1:8790`）を起動し、Playwrightを実行して終了 |
+
+`npm run preview` はビルド時点のファイルで起動します。再ビルドした後はpreviewを再起動してください。デプロイ用のスクリプトは用意していません。公開はアカウントとプランを確認し、承認を得てから行います（`AGENTS.md`）。
+
+主なファイル：
+
+- `lib/brew.ts`：12マスの定義、結果ごとのステータス・メッセージ・画像、マス番号と応答の検証
+- `lib/wheel.ts`：盤面の角度計算
+- `app/api/brew/route.ts`：`POST /api/brew`
+- `app/_components/`：盤面（Canvas）、回転ボタン、結果表示、エラー表示、ゲーム画面とそのStory
+- `public/assets/`：結果画像（WebP）
+
+### タイトル・結果画像
+
+提供画像は内容で対応付け、`node scripts/convert-images.mjs` でWebPに変換します。結果画像は768×768、タイトル画像は1440×810です。元のJPEGは変更しません。
+
+| 元画像 | 内容 | 変換後 |
+| --- | --- | --- |
+| `200.jpeg` | 紅茶、「紅茶なら大歓迎！」 | `public/assets/teapot_black_tea.webp` |
+| `418.jpeg` | コーヒー、「コーヒーは勘弁」 | `public/assets/teapot_coffee.webp` |
+| `206.jpeg` | 緑茶、「緑茶なら…まあいいだろう」 | `public/assets/teapot_green_tea.webp` |
+| `top.jpeg` | タイトル画面 | `public/assets/teapot_title.webp` |
+
+再変換する場合は元のJPEGと開発依存の `sharp` が必要です。通常のビルドは `public/assets/` のWebPを使用します。
+
+## 動作検証
+
+- **Storybookは、画面とパーツの品質を保つために使います。** 盤面、回転ボタン、結果表示、エラー表示を、実装したコンポーネントのまま個別に確認します。待機中・回転中・3種類の結果・再試行できるエラーをStoryとして残し、PCとスマホの幅で見た目、文字の読みやすさ、ボタンの状態を確認します。起動は `npm run storybook`、ビルドは `npm run build-storybook` です。
+- **Playwrightは、画面検証と動作検証に使います。** ブラウザでルーレットを操作し、停止位置と結果表示の一致、連打防止、通信失敗後の再試行を確認します。E2Eでは実際の画面からWorkerへリクエストを送り、応答と画面表示が一致することを確認します。実APIのテストでは200・206・418とヘッダー、JSON本文を検証します。
+
+Playwrightは `npm run test:e2e` で起動済みのWorker（既定は `http://127.0.0.1:8787`）を検証します。別のURLは `PLAYWRIGHT_BASE_URL` で指定します。`npm run test:local` はビルドと専用Workerの起動・停止まで行います。初回はブラウザを `npx playwright install chromium` でセットアップします。
+
+| Playwrightプロジェクト | 対象 | 通信 |
+| --- | --- | --- |
+| `unit` | `tests/unit`：マス数、抽選、応答の検証、角度計算 | なし |
+| `api` | `tests/e2e/brew.spec.ts`：実APIの200・206・418、ヘッダー、JSON | 実Worker |
+| `ui-desktop` / `ui-mobile` | `tests/ui`：3結果、停止位置、連打、エラーと再試行、レイアウト | `page.route` の固定応答 |
+| `e2e-desktop` / `e2e-mobile` | 画面から実APIを呼び、応答と表示の一致、画像配信を確認。デスクトップでは実際の206応答をブラウザ内の `fetch` でも検証 | 実Worker |
+
+PCは1280×800のDesktop Chrome、モバイルはPixel 7のエミュレーションです。`--project=ui-mobile` のように個別に実行できます。
+
+Storybookの全Storyが描画エラーなく表示されるかは、`npm run storybook` を起動した状態で `node scripts/check-storybook.mjs` を実行して確認できます。起動中のWorkerが返す200・206・418の生のヘッダーと本文は `node scripts/probe-brew.mjs [URL]` で表示できます。
+
 ## 開発状況
 
-現在は企画・仕様の確定段階です。実装・公開は未完了です。
+ローカルでの実装と検証まで完了しています。Cloudflare Workersへの公開は未実施です。
 
 - [x] 企画・ゲーム仕様
 - [x] API仕様・技術構成の決定
 - [x] 結果画像3種類の準備
-- [ ] 開発環境・APIの実装
-- [ ] ルーレットUI・画像・通信処理の実装
-- [ ] テストおよびCloudflare Workersでの公開
+- [x] 開発環境・APIの実装
+- [x] ルーレットUI・画像・通信処理の実装
+- [ ] Cloudflare Workersでの公開と公開環境での検証
 
-セットアップ・起動・デプロイ手順および公開URLは、実装・動作確認後に追記します。
+デプロイ手順と公開URLは、公開後に追記します。
 
-詳細仕様は [my-documents（非公開の仕様管理リポジトリ）](https://github.com/OmVill0716/my-documents/tree/main/docs/projects/http-418-roulette) を参照してください。
+設計の全体像は [ゲーム設計](docs/design.md)、APIと検証の詳細は [実装仕様](docs/implementation-contract.md) を参照してください。
 
 ## 参考
 
