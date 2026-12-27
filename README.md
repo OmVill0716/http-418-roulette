@@ -147,6 +147,10 @@ Storybookの全Storyが描画エラーなく表示されるかは、`npm run sto
 
 設計の全体像は [ゲーム設計](docs/design.md)、APIと検証の詳細は [実装仕様](docs/implementation-contract.md) を参照してください。
 
+## ライセンス
+
+本プロジェクトは [MIT License](LICENSE) で公開しています。
+
 ## 参考
 
 - [RFC 9110 §15.3.7 — 206 Partial Content](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.7)
