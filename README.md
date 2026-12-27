@@ -2,6 +2,8 @@
 
 ティーポットにお茶を入れるゲーム。
 
+[ルーレットで遊ぶ](https://http-418-roulette.sas-logarithm-delta.workers.dev/)
+
 *A roulette mini-game that serves real HTTP 200, 206 and 418 responses. Black tea? Yes. Green tea? Reluctantly. Coffee? Nope.*
 
 ## 概要
@@ -73,7 +75,7 @@ Cache-Control: no-store
 - Cloudflare Workers / Wrangler
 - WebP画像
 
-フロントエンドとAPIは同一オリジンで配信し、DBや認証は用いません。Cloudflare Workersの無料プランでの公開・運用を目指します。
+フロントエンドとAPIは同一オリジンで配信し、DBや認証は用いません。Cloudflare Workers Freeで公開しています。
 
 ## 開発
 
@@ -132,16 +134,16 @@ Storybookの全Storyが描画エラーなく表示されるかは、`npm run sto
 
 ## 開発状況
 
-ローカルでの実装と検証まで完了しています。Cloudflare Workersへの公開は未実施です。
+2026-12-26にCloudflare Workers Freeへ初回公開しました。公開環境でもブラウザとAPIの動作を確認済みです。
 
 - [x] 企画・ゲーム仕様
 - [x] API仕様・技術構成の決定
 - [x] 結果画像3種類の準備
 - [x] 開発環境・APIの実装
 - [x] ルーレットUI・画像・通信処理の実装
-- [ ] Cloudflare Workersでの公開と公開環境での検証
+- [x] Cloudflare Workersでの公開と公開環境での検証
 
-デプロイ手順と公開URLは、公開後に追記します。
+[公開手順と検証結果](docs/deployment.md)
 
 設計の全体像は [ゲーム設計](docs/design.md)、APIと検証の詳細は [実装仕様](docs/implementation-contract.md) を参照してください。
 
